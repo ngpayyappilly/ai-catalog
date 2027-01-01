@@ -7,6 +7,7 @@ One place to find and install the organization's Copilot plugins, skills, agents
 ```bash
 copilot plugin marketplace add ngpayyappilly/ai-catalog
 copilot plugin install sre-drafting@ai-catalog
+copilot plugin install sre-practices@ai-catalog
 ```
 
 To add an item, see [CONTRIBUTING.md](CONTRIBUTING.md).
