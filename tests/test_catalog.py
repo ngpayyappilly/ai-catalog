@@ -96,9 +96,14 @@ class CatalogTest(unittest.TestCase):
         self.assertIn("library/retry", out)
 
     def test_deprecated_plugin_leaves_marketplace_only(self):
+        def listed():
+            return [p["name"] for p in json.loads((self.root / catalog.MARKETPLACE).read_text())["plugins"]]
+
+        before = listed()
+        self.assertIn("sre-drafting", before)
         self.edit(self.plugin / "catalog.yaml", "status: experimental", "status: deprecated")
         self.assertEqual(self.run_tool("build")[0], 0)
-        self.assertEqual(json.loads((self.root / catalog.MARKETPLACE).read_text())["plugins"], [])
+        self.assertEqual(listed(), [name for name in before if name != "sre-drafting"])
         items = json.loads((self.root / "dist/catalog.json").read_text())["items"]
         self.assertIn("plugin/sre-drafting", [i["id"] for i in items])
 
