@@ -1,0 +1,73 @@
+name: catalog
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 14 * * 1" # Mondays, UTC: weekly review check
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install --requirement requirements.txt
+      - name: Test the catalog tool
+        run: python -m unittest discover -s tests -v
+      - name: Validate items
+        run: python scripts/catalog.py validate
+      - name: Check the marketplace file and build the site
+        run: python scripts/catalog.py build --check
+      - name: Fail if an approved item is overdue for review
+        if: github.event_name == 'schedule'
+        run: python scripts/catalog.py stale
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+
+  publish:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # push gh-pages
+      pages: write # request the Pages build
+    concurrency:
+      group: publish-site
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: dist
+      - name: Publish the site to gh-pages
+        run: bash scripts/publish_pages.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_REPO: ${{ github.server_url }}/${{ github.repository }}.git
+          SOURCE_VERSION: ${{ github.sha }}
+      # A push made with the workflow token does not start a Pages build by itself.
+      - name: Request a Pages build
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}

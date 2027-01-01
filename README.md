@@ -15,7 +15,7 @@ To add an item, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 1. `.github/CODEOWNERS` names `@ngpayyappilly`. Change it to teams if the repository moves to an organization.
 2. Run `python scripts/catalog.py build`, then commit the result.
-3. In Azure Pipelines, create a pipeline from `azure-pipelines.yml`. It can build a GitHub repository.
+3. GitHub Actions runs [.github/workflows/catalog.yml](.github/workflows/catalog.yml). `azure-pipelines.yml` is disabled until the move to Azure DevOps.
 4. Protect `main`: require the pipeline. Require a code owner review once there is a second owner.
 5. Turn on a dedicated secret scanner. The built-in scan catches only a few common formats.
 6. Test both install commands above with a pilot user.
@@ -34,11 +34,7 @@ To add an item, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 `dist/index.html` is one self-contained file with no outside requests. This repository is public, and the pipeline publishes the site with GitHub Pages at <https://ngpayyappilly.github.io/ai-catalog/>. Anything merged to `main` can be read by anyone.
 
-To set it up:
-
-1. Create a fine-grained token for this repository only, with Contents read and write and an expiry date.
-2. Add it to the pipeline as a secret variable named `GH_PAGES_TOKEN`. Keep it unavailable to fork builds.
-3. In the repository settings, set Pages to "Deploy from a branch", branch `gh-pages`, folder `/`.
+Set Pages to "Deploy from a branch", branch `gh-pages`, folder `/`. The workflow uses its own short-lived token, so there is no secret to create.
 
 Publishing runs on `main` only, after the tests and checks pass. `main` never holds `dist/`.
 
@@ -55,7 +51,7 @@ For Backstage, have a page read `dist/catalog.json`. It carries a `schema_versio
 
 1. Import the repository into Azure Repos.
 2. Change `marketplace_source`, `source_url` and `submit_url` in `catalog.config.json`. Azure Repos source links look like `https://dev.azure.com/ORG/PROJECT/_git/REPO?path=/{path}`.
-3. Point the pipeline at the new repository and add it as a build validation policy on `main`. Azure Repos ignores the `pr` block.
+3. Enable `azure-pipelines.yml` as its header describes. To keep publishing to GitHub Pages, it needs a secret variable `GH_PAGES_TOKEN`.
 4. Recreate `.github/CODEOWNERS` as automatic reviewer policies.
 5. Replace GitHub Pages and the publish step in `azure-pipelines.yml` with another host, such as Azure Static Web Apps.
 6. Keep `.github/plugin/marketplace.json` where it is. Copilot CLI looks for it there.
