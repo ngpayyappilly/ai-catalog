@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sre-drafting",
+  "version": "0.1.0",
+  "description": "Drafts RCAs, change risk assessments and capacity narratives from evidence you supply. A named person reviews and signs off every draft."
+}

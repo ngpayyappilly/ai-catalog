@@ -1,0 +1,81 @@
+# Runs in Azure Pipelines whether the repo is on GitHub or in Azure Repos.
+# On GitHub, the pr block below starts pull request runs.
+# In Azure Repos that block is ignored: add this pipeline as a build validation branch policy on main.
+trigger:
+  branches:
+    include: [main]
+
+pr:
+  branches:
+    include: [main]
+
+schedules:
+  - cron: "17 14 * * 1"   # Mondays, UTC
+    displayName: Weekly review check
+    branches:
+      include: [main]
+    always: true
+
+pool:
+  vmImage: ubuntu-latest   # replace with your self-hosted pool if you need one
+
+steps:
+  - checkout: self
+    persistCredentials: false
+
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.12"
+
+  - script: python -m pip install --requirement requirements.txt
+    displayName: Install dependencies
+
+  - script: python -m unittest discover -s tests -v
+    displayName: Test the catalog tool
+
+  - script: python scripts/catalog.py validate
+    displayName: Validate items
+
+  - script: python scripts/catalog.py build --check
+    displayName: Check the marketplace file and build the site
+
+  - script: python scripts/catalog.py stale
+    displayName: Fail if an approved item is overdue for review
+    condition: and(succeeded(), eq(variables['Build.Reason'], 'Schedule'))
+
+  - publish: dist
+    artifact: site
+    displayName: Publish the site bundle
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+
+  # GitHub Pages serves the gh-pages branch. Replace this step when the repo moves to Azure Repos.
+  - bash: |
+      set -euo pipefail
+      case "${GH_TOKEN:-}" in
+        ''|'$('*) echo "Set the secret pipeline variable GH_PAGES_TOKEN" >&2; exit 1 ;;
+      esac
+      # The token goes in through the environment, so it is not in a URL, argument or git config file.
+      export GIT_CONFIG_COUNT=1
+      export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+      export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+      site="$(mktemp -d)"
+      git init -q "$site"
+      git -C "$site" remote add origin "$PAGES_REPO"
+      found="$(git -C "$site" ls-remote --heads origin gh-pages)"
+      if [ -n "$found" ]; then
+        git -C "$site" fetch -q --depth 1 origin gh-pages
+        git -C "$site" checkout -q -b gh-pages FETCH_HEAD
+      else
+        git -C "$site" checkout -q --orphan gh-pages
+      fi
+      cp dist/index.html dist/catalog.json "$site/"
+      touch "$site/.nojekyll"
+      git -C "$site" add -A
+      git -C "$site" -c user.name="catalog-pipeline" -c user.email="catalog-pipeline@users.noreply.github.com" \
+        commit -q --allow-empty -m "Publish site from $BUILD_SOURCEVERSION"
+      git -C "$site" push -q origin gh-pages
+    displayName: Publish the site to GitHub Pages
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    env:
+      GH_TOKEN: $(GH_PAGES_TOKEN)
+      PAGES_REPO: https://github.com/ngpayyappilly/ai-catalog.git

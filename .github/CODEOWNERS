@@ -1,0 +1,11 @@
+# Personal account, so the owner is a user, not a team. Use teams after a move to an organization.
+# Turn on "Require review from Code Owners" for main.
+# Azure Repos does not read this file: recreate each line as an automatic reviewer policy.
+# The last matching line wins.
+*                                   @ngpayyappilly
+/plugins/**/mcp.json                @ngpayyappilly
+/plugins/**/hooks/                  @ngpayyappilly
+/plugins/**/scripts/                @ngpayyappilly
+/scripts/                           @ngpayyappilly
+/schemas/                           @ngpayyappilly
+/azure-pipelines.yml                @ngpayyappilly

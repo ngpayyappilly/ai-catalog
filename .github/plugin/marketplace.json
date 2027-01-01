@@ -1,0 +1,23 @@
+{
+  "name": "ai-catalog",
+  "owner": {
+    "name": "SRE Platform"
+  },
+  "metadata": {
+    "description": "AI catalog"
+  },
+  "plugins": [
+    {
+      "name": "sre-drafting",
+      "source": "./plugins/sre-drafting",
+      "description": "Drafts RCAs, change risk assessments and capacity narratives from evidence you supply. A named person reviews and signs off every draft.",
+      "version": "0.1.0",
+      "tags": [
+        "sre",
+        "incident",
+        "change",
+        "capacity"
+      ]
+    }
+  ]
+}

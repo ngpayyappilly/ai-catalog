@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catalog entry for a shared library kept in its own repository",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "description", "url", "owner", "status", "data_classification"],
+  "properties": {
+    "title": { "type": "string", "minLength": 3, "maxLength": 80 },
+    "description": { "type": "string", "minLength": 10, "maxLength": 1024 },
+    "url": { "type": "string", "pattern": "^https://" },
+    "language": { "type": "string" },
+    "owner": { "type": "string", "minLength": 2, "description": "A team, not a person" },
+    "status": { "enum": ["experimental", "approved", "deprecated"] },
+    "data_classification": { "enum": ["public", "internal", "confidential"] },
+    "last_reviewed": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "tags": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } }
+  },
+  "if": { "properties": { "status": { "const": "approved" } }, "required": ["status"] },
+  "then": { "required": ["last_reviewed"] }
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI catalog</title>
+<meta name="claude:search" content="A searchable internal catalog of AI plugins, skills, agents, instructions and shared libraries. Filter by type or status, open an item to read its full text, and copy its Copilot install command. Plain white, black and red list layout, similar to the awesome-copilot site.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<header class="band">
+  <h1 id="site-title">AI catalog</h1>
+  <p>Find it, read it, copy one command to install it.</p>
+  <label for="search">Search by name, purpose, owner or tag</label>
+  <input id="search" type="search" autocomplete="off" placeholder="Try “incident” or “capacity”">
+</header>
+<main>
+  <section id="list-view" class="band">
+    <div class="controls">
+      <div id="types" class="types" role="group" aria-label="Type"></div>
+      <label for="status">Status
+        <select id="status">
+          <option value="">Any</option>
+          <option value="approved">Approved</option>
+          <option value="experimental">Experimental</option>
+          <option value="deprecated">Deprecated</option>
+        </select>
+      </label>
+    </div>
+    <p id="count" role="status"></p>
+    <ul id="items"></ul>
+  </section>
+  <article id="item-view" class="band" hidden></article>
+</main>
+<footer class="band">
+  <a id="submit" rel="noopener">Submit yours</a>
+  <span id="built"></span>
+</footer>
+<noscript><p class="band">This page needs JavaScript. Every item is also readable in the Git repository.</p></noscript>
+<script type="application/json" id="catalog">/*CATALOG*/</script>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>

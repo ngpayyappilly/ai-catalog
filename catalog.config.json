@@ -1,0 +1,9 @@
+{
+  "name": "ai-catalog",
+  "title": "AI catalog",
+  "owner": { "name": "SRE Platform" },
+  "marketplace_source": "ngpayyappilly/ai-catalog",
+  "source_url": "https://github.com/ngpayyappilly/ai-catalog/tree/main/{path}",
+  "submit_url": "https://github.com/ngpayyappilly/ai-catalog/blob/main/CONTRIBUTING.md",
+  "review_days": 90
+}
