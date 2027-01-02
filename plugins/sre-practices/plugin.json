@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sre-practices",
+  "version": "0.1.0",
+  "description": "Reliability practices drawn from the Google SRE books: SLOs, burn-rate alerts, incident command, production readiness, toil and on-call reviews."
+}

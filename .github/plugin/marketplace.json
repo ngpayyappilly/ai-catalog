@@ -18,6 +18,21 @@
         "change",
         "capacity"
       ]
+    },
+    {
+      "name": "sre-practices",
+      "source": "./plugins/sre-practices",
+      "description": "Reliability practices drawn from the Google SRE books: SLOs, burn-rate alerts, incident command, production readiness, toil and on-call reviews.",
+      "version": "0.1.0",
+      "tags": [
+        "sre",
+        "slo",
+        "alerting",
+        "incident",
+        "toil",
+        "oncall",
+        "readiness"
+      ]
     }
   ]
 }
